@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+{% load crispy_forms_tags %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous">
+    </script>
+</head>
+<body>
+    <div class="container bg-light bg-body-tertiary fixed-top">
+        <div class="jumbotron">
+            <h1>STUDENT FORM</h1>
+            <form action="" method="POST">
+                {% csrf_token %}
+                {{ form.name | as_crispy_field}} <br><br>
+                {{form.age | as_crispy_field}} <br> <br>
+                {{form.phone | as_crispy_field}} <br> <br>
+                {{form.address | as_crispy_field}} <br><br>
+                {{form.marks | as_crispy_field}}
+                <!-- is used to check whether all the fields contains data or not it will not check the proper  to display the data in the view need to use cleaned_data method -->
+                <input type="submit" class="btn btn-outline-dark"  value="SUBMIT">
+            </form>
+        </div>
+    </div>
+</body>
+</html>
