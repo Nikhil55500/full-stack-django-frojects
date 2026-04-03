@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Footer with Logout Button</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+        }
+
+        footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background-color: orange; /* Updated background color */
+            padding: 5px 10px; /* Further reduced padding */
+            box-shadow: 0 -2px 4px rgba(0,0,0,0.1);
+            color: purple; /* Text color inside the footer */
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align:center;
+        }
+
+        #logout-btn {
+            padding: 6px 12px; 
+            margin-right:7px;
+            font-size: 14px; 
+            color: red;
+            background-color: aqua;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        #logout-btn:hover {
+            background-color: yellow;
+        }
+
+        /* Ensure button stays at bottom right */
+        .footer-content {
+            position: relative;
+        }
+
+        #logout-btn {
+            position: absolute;
+            bottom: 5px; /* Adjusted position */
+            right: 10px; /* Adjusted margin for button */
+        }
+
+        /* Ensure the page content is not hidden behind the footer */
+        .content {
+            padding-bottom: 50px; /* Space for the footer */
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <!-- Page content goes here -->
+    </div>
+    <footer>
+        <div class="footer-content">
+            <p>&copy; Tasty-Foods 2024 All Rights Reserved</p>
+            <button id="logout-btn" class="btn-clear" onclick="confirmLogout()">Logout</button>
+        </div>
+
+        <script>
+            function confirmLogout() {
+                if (localStorage.getItem('user')) {
+                    if (confirm("Are you sure you want to logout?")) {
+                        clearCart();
+                        localStorage.clear();
+                        alert('Data cleared');
+                        window.location.href = '/register/';
+                    }
+                } else {
+                    alert('Cannot logout. No user data found.');
+                }
+            }
+
+            // Hide logout button if no user data in localStorage
+            document.addEventListener("DOMContentLoaded", function() {
+                const logoutBtn = document.getElementById('logout-btn');
+                if (!localStorage.getItem('user')) {
+                    logoutBtn.style.display = 'none';
+                }
+            });
+        </script>
+    </footer>
+</body>
+</html>

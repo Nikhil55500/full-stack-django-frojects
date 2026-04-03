@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Checkout</title>
+    <style>
+        .cart-item {
+            margin-bottom: 20px;
+            padding-left: 10px;
+        }
+        .food-image {
+            width: 150px;
+            height: auto;
+            display: block;
+            margin: 10px 0;
+        }
+        .btn {
+            display: inline-block;
+            margin: 10px 5px;
+            padding: 10px 20px;
+            font-size: 16px;
+            color: #fff;
+            background-color: #007bff;
+            border: none;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .total {
+            font-size: 35px;
+            font-weight: bold;
+            margin-left: 20px;
+        }
+        .highlight {
+            font-weight: bold;
+            font-size: 35px;
+            margin-left: 20px;
+        }
+        #user-info{
+            font-weight: bold;
+            font-size: 35px;
+            margin-left: 20px;
+        }
+        h2 {
+            font-size: 38px;
+        }
+        hr {
+            position: relative;
+            top: 20px;
+            border: none;
+            height: 12px;
+            background: purple;
+            margin-bottom: 50px;
+        }
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+    <h2>&nbsp;User Information:</h2>
+    <div id="user-info">
+        <p>Name: <span id="user-name"></span></p>
+        <p>Age: <span id="user-age"></span></p>
+        <p>Email: <span id="user-email"></span></p>
+        <p>Phone: <span id="user-phone"></span></p>
+    </div>
+    <hr>
+    <ol>
+        {% for item in items %}
+            <li class="cart-item">
+                <h2>{{ item.name }}</h2>
+                <img src="{{ item.image }}" alt="{{ item.name }}" class="food-image">
+                <p>Quantity: {{ item.quantity }}</p>
+                <p>Price per unit: ${{ item.price }}</p>
+                <p>Total: ${{ item.total }}</p>
+            </li>
+        {% endfor %}
+    </ol>
+    <h2 style="margin-left:12px;">BILL INFORMATION</h2>
+    <p class="total">Total Bill: ${{ total_bill }}</p>
+    <p class="highlight">Discount: ${{ discount }}</p>
+    <p class="highlight">CGST (2.5%): ${{ cgst }}</p>
+    <p class="highlight">SGST (2.5%): ${{ sgst }}</p>
+
+    <hr>
+    <p class="highlight">Final Bill: ${{ final_bill }}</p>
+    
+    <button class="highlight" style="color:red;" onclick="confirmLogout()">Logout</button>
+    
+    <script>
+        // Fetch user data from localStorage
+        document.addEventListener("DOMContentLoaded", function() {
+            const userData = JSON.parse(localStorage.getItem('user'));
+
+            if (userData) {
+                document.getElementById('user-name').textContent = userData.name;
+                document.getElementById('user-age').textContent = userData.age;
+                document.getElementById('user-email').textContent = userData.email;
+                document.getElementById('user-phone').textContent = userData.phone;
+            } else {
+                // If no user data, hide user-info section
+                document.getElementById('user-info').style.display = 'none';
+            }
+
+            // Prompt for feedback and store it in localStorage
+            let feedback = localStorage.getItem('feedback');
+            if (!feedback) {
+                feedback = prompt("Please provide your feedback:");
+                if (feedback) {
+                    localStorage.setItem('feedback', feedback);
+                }
+            }
+        });
+
+        function confirmLogout() {
+            const feedback = localStorage.getItem('feedback');
+            if (confirm("Are you sure you want to logout?")) {
+                clearCart(); // Call clearCart function to clear the cart via AJAX
+                
+                // Show feedback in alert before clearing localStorage
+                if (feedback) {
+                    alert('Your feedback: ' + feedback);
+                }
+                alert('Thank you!');
+                
+                localStorage.clear(); // Clear all items from localStorage
+                alert('Data cleared'); // Alert to indicate data cleared
+                window.location.href = '/register/'; // Redirect to register page
+            }
+        }
+    
+        // Function to clear cart via AJAX
+        function clearCart() {
+            fetch('/clear-cart/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            }).then(response => {
+                if (response.ok) {
+                    console.log('Cart cleared successfully');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+
+{% include 'footer.html' %}

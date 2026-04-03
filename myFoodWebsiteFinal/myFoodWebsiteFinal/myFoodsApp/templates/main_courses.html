@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Main Courses</title>
+    <style>
+        .food-item {
+            margin-bottom: 20px;
+        }
+        .food-image {
+            width: 150px; /* Adjust the width as needed */
+            height: auto;
+            display: block;
+            margin: 10px 0;
+        }
+        .btn {
+            display: inline-block;
+            margin: 10px 5px;
+            padding: 10px 20px;
+            font-size: 16px;
+            color: #fff;
+            background-color: #007bff;
+            border: none;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+    <h1> &nbsp; Main Courses</h1>
+    <ol>
+        {% for main_course in main_courses %}
+            <li>
+                <h2>{{ main_course.name }}</h2>
+                <img src="{{ main_course.image.url }}" alt="{{ main_course.name }}" class="food-image">
+                <p>{{ main_course.description }}</p>
+                <p>Price: <b> ${{ main_course.price }} </b> </p>
+                <button class="btn" onclick="addToCart('{{ main_course.product_id }}')">Add to Cart</button>
+                <button class="btn" onclick="viewCart()">View Cart</button>
+            </li>
+        {% endfor %}
+    </ol>
+    <script>
+        function addToCart(productId) {
+            alert("Item added Successfully")
+            fetch('/add-to-cart/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ product_id: productId })
+            });
+        }
+        
+        function viewCart() {
+            window.location.href = '/view-cart/';
+        }
+    </script>
+</body>
+</html>
+
+{% include 'footer.html' %}

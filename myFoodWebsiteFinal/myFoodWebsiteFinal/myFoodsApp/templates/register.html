@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+    <style>
+        #register-form {
+            margin-left: 20px;
+        }
+        .error {
+            color: red;
+        }
+        .home-button {
+            top: 10px;
+            left: 10px;
+            background-color: red;
+            color: white;
+            border: 3px solid blue;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+    <button class="home-button" onclick="window.location.href='/'">X</button>
+    <h1>&nbsp;Registration Form</h1>
+    <form id="register-form">
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name" required>
+        <span class="error" id="name-error"></span><br><br>
+        
+        <label for="age">Age:</label>
+        <input type="number" id="age" name="age" required>
+        <span class="error" id="age-error"></span><br><br>
+        
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required>
+        <span class="error" id="email-error"></span><br><br>
+        
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required>
+        <span class="error" id="password-error"></span><br><br>
+        
+        <label for="phone">Phone Number:</label>
+        <input type="text" id="phone" name="phone" required>
+        <span class="error" id="phone-error"></span><br><br>
+
+        <button type="submit">Register</button> &nbsp; &nbsp;
+        
+        <a href="{% url 'login' %}" style="color:#36AE7C;">Already Registered? Login Now:</a>
+        <p style="color:red;">REMEMBER ABOVE ENTERED "NAME" AND "PASSWORD" , WILL BE HELPFUL IN LOGIN</p>
+    </form>
+    
+    <script>
+        document.getElementById('register-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            let valid = true;
+            
+            const name = document.getElementById('name').value.trim();
+            const age = document.getElementById('age').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            
+            const nameError = document.getElementById('name-error');
+            const ageError = document.getElementById('age-error');
+            const emailError = document.getElementById('email-error');
+            const passwordError = document.getElementById('password-error');
+            const phoneError = document.getElementById('phone-error');
+            
+            // Clear previous error messages
+            nameError.textContent = '';
+            ageError.textContent = '';
+            emailError.textContent = '';
+            passwordError.textContent = '';
+            phoneError.textContent = '';
+
+            // Name validation
+            if (!/^[a-zA-Z\s]+$/.test(name)) {
+                nameError.textContent = 'Name should contain only letters and spaces.';
+                valid = false;
+            }
+
+            // Age validation
+            const ageValue = parseInt(age, 10);
+            if (isNaN(ageValue) || ageValue < 18 || ageValue > 100) {
+                ageError.textContent = 'Age should be a number between 18 and 100.';
+                valid = false;
+            }
+
+            // Email validation
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(email)) {
+                emailError.textContent = 'Please enter a valid email address.';
+                valid = false;
+            }
+
+            // Password validation
+            const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
+            if (!passwordPattern.test(password)) {
+                passwordError.textContent = 'Password should be at least 8 characters long, contain one uppercase letter, one lowercase letter, one number, and one special character.';
+                valid = false;
+            }
+
+            // Phone number validation
+            if (!/^\d{10}$/.test(phone)) {
+                phoneError.textContent = 'Phone number should be exactly 10 digits.';
+                valid = false;
+            }
+
+            if (valid) {
+                const userData = {
+                    name: name,
+                    age: age,
+                    email: email,
+                    password: password,
+                    phone: phone
+                };
+
+                localStorage.setItem('user', JSON.stringify(userData));
+                alert('Registration successful!');
+                window.location.href = '/login/';
+            }
+        });
+    </script>
+</body>
+</html>
+{% include 'footer.html' %}

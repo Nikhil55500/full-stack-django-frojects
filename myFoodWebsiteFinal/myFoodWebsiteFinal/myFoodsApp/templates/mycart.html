@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Cart</title>
+    <style>
+        .cart-item {
+            margin-bottom: 20px;
+            margin-left: 10px;
+        }
+        .food-image {
+            width: 150px;
+            height: auto;
+            display: block;
+            margin: 10px 0;
+        }
+        .btn {
+            display: inline-block;
+            margin: 10px 5px;
+            padding: 10px 20px;
+            font-size: 16px;
+            color: #fff;
+            background-color: #007bff;
+            border: none;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .quantity-control {
+            display: flex;
+            align-items: center;
+        }
+        .quantity-control button {
+            margin: 0 5px;
+            padding: 5px 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .btn-clear {
+            background-color: #ff4c4c;
+            font-size: 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
+            z-index: 10; /* Ensure button is above the footer */
+        }
+        .btn-clear:hover {
+            background-color: yellow;
+        }
+        .btn-checkout {
+            background-color: #28a745;
+            font-size: 27px;
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
+            z-index: 10; /* Ensure button is above the footer */
+        }
+        .btn-checkout:hover {
+            background-color: #7FCDCD;
+        }
+
+        .btn-clear, .btn-checkout {
+            position: relative;
+            z-index: 10; /* Ensure these buttons are above the footer */
+        }
+        .btn-disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        /* Prevent footer overlap */
+        .content {
+            padding-bottom: 60px; /* Space for the footer */
+        }
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+    <div class="content">
+        <h1 style="margin-left:10px;">My Cart</h1>
+        <ol>
+            {% for item in items %}
+                <li class="cart-item">
+                    <h2>{{ item.name }}</h2>
+                    <img src="{{ item.image }}" alt="{{ item.name }}" class="food-image">
+                    <div class="quantity-control">
+                        <button onclick="updateCart('{{ item.product_id }}', -1)">-</button>
+                        <p>Quantity: <b> {{ item.quantity }} </b> </p>
+                        <button onclick="updateCart('{{ item.product_id }}', 1)">+</button>
+                    </div>
+                    <p>Price per unit: <b>${{ item.price }} </b>  </p>
+                    <p>Total: <b>  ${{ item.total }}  </b> </p>
+                </li>
+            {% endfor %}
+        </ol>
+        <button class="btn-clear" onclick="clearCart()">Clear Cart</button>
+        <button class="btn-checkout" id="checkout-button" onclick="window.location.href='/checkout/'">Checkout</button>
+    </div>
+    <script>
+        function updateCart(productId, delta) {
+            fetch('/update-cart/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ product_id: productId, delta: delta })
+            }).then(response => response.json())
+              .then(data => {
+                  if (data.reload) {
+                      window.location.reload();
+                  }
+              });
+        }
+
+        function clearCart() {
+            if (confirm("Are you sure you want to clear the cart?")) {
+                fetch('/clear-cart/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    }
+                }).then(response => {
+                    if (response.ok) {
+                        window.location.href = '/starters/';
+                    }
+                });
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const userData = JSON.parse(localStorage.getItem('user'));
+            const checkoutButton = document.getElementById('checkout-button');
+
+            if (!userData) {
+                checkoutButton.classList.add('btn-disabled');
+                checkoutButton.disabled = true;
+                checkoutButton.innerHTML = "REGISTER AND LOGIN TO CHECKOUT";
+            }
+        });
+    </script>
+    {% include 'footer.html' %}
+</body>
+</html>
